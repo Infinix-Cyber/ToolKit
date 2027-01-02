@@ -13,6 +13,7 @@ local TweenService = game:GetService("TweenService")
 local lp = Players.LocalPlayer
 
 local VERSION = "v5.0.0"
+local LOGO_IMAGE = "rbxassetid://109455364682204"
 local AUTHOR = "R_scripters"
 local TESTERS = { "@rbx_le_go89", "@aa_4444", "@flute_player" }
 local IS_OWNER = (lp.Name == "R_Scripters" or lp.DisplayName == "R_Scripters")
@@ -32,7 +33,7 @@ local _G_nukePhase = 0
 local _G_nukeTime = 0
 
 local PAGES = {
-	1 = {
+	[1] = {
 		bring = "BRING", extreme = "EXTREME", void = "VOID", spin = "SPIN",
 		firework = "FIREWORK", eject = "EJECT", magnet = "MAGNET", helicopter = "HELICOPTER",
 		earthquake = "EARTHQUAKE", flip = "FLIP", orbit = "ORBIT", launch = "LAUNCH",
@@ -40,16 +41,16 @@ local PAGES = {
 		downburst = "DOWNBURST", tornado = "TORNADO", blender = "BLENDER",
 		slingshot = "SLINGSHOT", trampoline = "TRAMPOLINE", test = "TEST"
 	},
-	2 = {
+	[2] = {
 		push = "PUSH", pull = "PULL", throw = "THROW", slam = "SLAM",
 		fling = "FLING", meteor = "METEOR", shrink = "SHRINK", spiral = "SPIRAL"
 	},
-	3 = {
+	[3] = {
 		blackhole = "BLACKHOLE", nuke = "NUKE", timefreeze = "TIMEFREEZE",
 		massvoid = "MASSVOID", vortex = "VORTEX", singularity = "SINGULARITY",
 		disco = "DISCO", hyperspin = "HYPERSPIN"
 	},
-	4 = {
+	[4] = {
 		purge = "PURGE", ruin = "RUIN", obliterate = "OBLITERATE",
 		decimate = "DECIMATE", shatter = "SHATTER", eradicate = "ERADICATE"
 	}
@@ -575,7 +576,7 @@ local function RunCommand(mode, arg)
 end
 
 --=====================================================================
--- GUI (R-TOOLKIT style, based on @aa_4444, idea R_scripters)
+-- GUI
 --=====================================================================
 local COL = {
 	bg      = Color3.fromRGB(19, 19, 19),
@@ -631,7 +632,7 @@ local main = New("Frame", {
 	BackgroundColor3 = COL.bg,
 	BorderSizePixel = 0,
 }, gui)
-Corner(main, 8)
+Corner(main, 10)
 Stroke(main, COL.line)
 
 local scale = New("UIScale", {}, main)
@@ -650,15 +651,13 @@ local topBar = New("Frame", {
 	BackgroundTransparency = 1,
 }, main)
 
-New("TextLabel", {
-	Text = "R-",
-	Font = Enum.Font.GothamBlack,
-	TextSize = 15,
-	TextColor3 = COL.accent,
-	TextXAlignment = Enum.TextXAlignment.Left,
+New("ImageLabel", {
+	Name = "Logo",
+	Image = LOGO_IMAGE,
 	BackgroundTransparency = 1,
-	Position = UDim2.new(0, 14, 0, 0),
-	Size = UDim2.new(0, 22, 1, 0),
+	ScaleType = Enum.ScaleType.Fit,
+	Position = UDim2.new(0, 8, 0, 4),
+	Size = UDim2.new(0, 26, 0, 26),
 }, topBar)
 
 New("TextLabel", {
@@ -668,7 +667,7 @@ New("TextLabel", {
 	TextColor3 = COL.text,
 	TextXAlignment = Enum.TextXAlignment.Left,
 	BackgroundTransparency = 1,
-	Position = UDim2.new(0, 36, 0, 0),
+	Position = UDim2.new(0, 40, 0, 0),
 	Size = UDim2.new(0, 90, 1, 0),
 }, topBar)
 
@@ -679,7 +678,7 @@ New("TextLabel", {
 	TextColor3 = COL.muted,
 	TextXAlignment = Enum.TextXAlignment.Left,
 	BackgroundTransparency = 1,
-	Position = UDim2.new(0, 118, 0, 0),
+	Position = UDim2.new(0, 128, 0, 0),
 	Size = UDim2.new(0, 96, 1, 0),
 }, topBar)
 
@@ -806,11 +805,15 @@ local function NavRow(name, order, onClick)
 	}, row)
 	row.MouseEnter:Connect(function()
 		local parts = navRows[selectedCat]
-		if not parts or parts.row ~= row then row.BackgroundColor3 = COL.hover end
+		if not parts or parts.row ~= row then
+			TweenService:Create(row, TweenInfo.new(0.15), { BackgroundColor3 = COL.hover }):Play()
+		end
 	end)
 	row.MouseLeave:Connect(function()
 		local parts = navRows[selectedCat]
-		if not parts or parts.row ~= row then row.BackgroundColor3 = COL.side end
+		if not parts or parts.row ~= row then
+			TweenService:Create(row, TweenInfo.new(0.15), { BackgroundColor3 = COL.side }):Play()
+		end
 	end)
 	row.MouseButton1Click:Connect(onClick)
 	navRows[name] = { row = row, bar = bar, label = label }
@@ -937,8 +940,12 @@ local function Row(text, onClick, rightText)
 			Size = UDim2.new(0, 40, 1, 0),
 		}, row)
 	end
-	row.MouseEnter:Connect(function() row.BackgroundColor3 = COL.hover end)
-	row.MouseLeave:Connect(function() row.BackgroundColor3 = COL.row end)
+	row.MouseEnter:Connect(function()
+		TweenService:Create(row, TweenInfo.new(0.15), { BackgroundColor3 = COL.hover }):Play()
+	end)
+	row.MouseLeave:Connect(function()
+		TweenService:Create(row, TweenInfo.new(0.15), { BackgroundColor3 = COL.row }):Play()
+	end)
 	row.MouseButton1Click:Connect(onClick)
 	return row
 end
@@ -1060,16 +1067,16 @@ UIS.InputBegan:Connect(function(input, processed)
 	end
 end)
 
-local floatBtn = New("TextButton", {
-	Text = "R",
-	Font = Enum.Font.GothamBlack,
-	TextSize = 13,
-	TextColor3 = COL.accent,
+local floatBtn = New("ImageButton", {
+	Name = "LogoButton",
+	Image = LOGO_IMAGE,
+	ScaleType = Enum.ScaleType.Fit,
 	BackgroundColor3 = COL.panel,
 	BorderSizePixel = 0,
 	Position = UDim2.new(0, 16, 0, 90),
 	Size = UDim2.new(0, 34, 0, 34),
 	Visible = false,
+	AutoButtonColor = true,
 }, gui)
 Corner(floatBtn, 8)
 Stroke(floatBtn, COL.line)
